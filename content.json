@@ -24,7 +24,12 @@
    "descrizione": "Descrizione da compilare",
    "conservazione": "Da compilare",
    "giorni": [
-    "Lunedì"
+    "Lunedì",
+    "Martedì",
+    "Mercoledì",
+    "Giovedì",
+    "Venerdì",
+    "Sabato"
    ]
   },
   {
