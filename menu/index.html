@@ -1,0 +1,67 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pandò · Listino prezzi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fredoka:wght@600&family=Inter&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.35 'Fragment Mono',monospace;background:#f1f1f1;color:#000}
+a{color:inherit}
+header,main,footer{padding:32px max(20px,calc((100% - 860px)/2))}
+header{background:#ffd556;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{display:inline-block;font:600 30px 'Fredoka',sans-serif;text-decoration:none;margin-bottom:28px}
+h1,h2{font-family:'Fredoka',sans-serif;font-weight:600;line-height:1.1}
+h1{font-size:clamp(36px,9vw,56px)}
+h2{font-size:30px}
+#periodo{margin-top:8px}
+.tarocco{position:relative;flex:none;width:clamp(110px,28vw,200px);aspect-ratio:544/526;overflow:hidden}
+.tarocco img{position:absolute;width:433.82%;height:311.79%;left:-138.24%;top:-28.9%;max-width:none}
+main section{margin:16px 0 48px}
+ul{list-style:none;padding:0;margin-top:14px;border-bottom:2px solid #3a4d01}
+li{border-top:2px solid #3a4d01}
+.riga{display:grid;grid-template-columns:88px 1fr auto;grid-template-rows:auto auto 1fr;gap:2px 14px;padding:14px 0}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.riga b{font-weight:400}
+.foto{grid-column:1;grid-row:1/span 3;width:88px;height:88px;border-radius:12px;object-fit:cover}
+.finta{padding:11px}.finta span{display:block;position:relative;width:100%;height:100%;overflow:hidden}.finta img{position:absolute;max-width:none}
+.riga b{grid-column:2}
+.riga small{grid-column:2;font:15px/1.35 Inter,sans-serif}
+.prezzo{grid-column:3;grid-row:1;text-align:right;white-space:nowrap}
+.info::after{content:'Dettagli +';grid-column:2;font:14px Inter,sans-serif;color:#3a4d01;text-decoration:underline;text-underline-offset:3px}
+details[open] .info::after{content:'Chiudi −'}
+.scheda{padding:0 0 18px 102px;font:15px/1.45 Inter,sans-serif;max-width:60ch}
+.scheda p+p{margin-top:8px}
+footer{background:#082fa5;color:#fff;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px;padding-top:48px;padding-bottom:64px}
+footer p{white-space:pre-line;margin-top:10px}
+footer h2{font-size:26px}
+</style></head><body>
+<header><div><a class="logo" href="../" id="nome">Pandò</a><h1>Listino prezzi</h1><p id="periodo"></p></div><div class="tarocco"><img src="../assets/tarocco.png" alt=""></div></header>
+<main id="listino"></main>
+<footer id="info"></footer>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e};
+// "6" o "4,50" diventano "6€" e "4,50€"; un testo libero resta com'è
+const euro=x=>/^\d+([.,]\d+)?$/.test(x)?x.replace('.',',')+'€':x;
+// Segnaposto: un disegno ritagliato da tarocco.png (x, y, lato in pixel) finché il prodotto non ha una foto
+const disegni=[[768,158,512],[239,662,370],[1372,598,530],[308,1042,370]],colori=['#ffd556','#c9d3a4','#fff','#b8c6ee'];
+let conta=0;
+function finta(){const n=conta++%4,[x,y,s]=disegni[n],d=el('div');d.className='foto finta';d.style.background=colori[n];
+ const i=el('img','',el('span','',d));i.src='../assets/tarocco.png';i.alt='';i.style.cssText=`width:${236000/s}%;left:${-100*x/s}%;top:${-100*y/s}%`;return d}
+function foto(p){if(!p.foto)return finta();const i=el('img');i.className='foto';i.loading='lazy';i.alt='';i.onerror=()=>i.replaceWith(finta());i.src='../'+p.foto;return i}
+fetch('../content.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(c=>{
+ const l=c.listino||{},gruppi=new Map();
+ $('nome').textContent=c.nome||'Pandò';$('periodo').textContent=l.periodo||'';
+ c.prodotti.forEach(p=>{if(!p.nome)return;const k=(p.categoria||'').trim()||'Altro';gruppi.set(k,[...(gruppi.get(k)||[]),p])});
+ gruppi.forEach((prodotti,k)=>{const s=el('section','',$('listino'));el('h2',k,s);const u=el('ul','',s);
+  prodotti.forEach(p=>{const li=el('li','',u),info=p.descrizione||p.conservazione,d=info?el('details','',li):li,r=el(info?'summary':'div','',d);
+   r.className='riga'+(info?' info':'');
+   r.append(foto(p));el('b',p.nome,r);
+   const z=(p.prezzo||'').trim();el('span',z?euro(z)+' '+(p.unita||'cad.'):'da definire',r).className='prezzo';
+   const n=[p.nota,p.minimo&&'min. '+p.minimo].filter(Boolean).join(' · ');if(n)el('small',n,r);
+   if(info){const x=el('div','',d);x.className='scheda';if(p.descrizione)el('p',p.descrizione,x);if(p.conservazione)el('p','Conservazione: '+p.conservazione,x)}})});
+ const blocco=(t,x)=>{const b=el('div','',$('info'));el('h2',t,b);if(x)el('p',x,b);return b};
+ if(l.ritira)blocco('Dove e quando',l.ritira);
+ const num=l.whatsapp||c.telefono;
+ if(l.ordina||num){const o=l.ordina?blocco('Ordina',l.ordina):blocco('Contatti');if(num){const a=el('a',(l.whatsapp?'WhatsApp ':'')+num,el('p','',o));a.href=l.whatsapp?'https://wa.me/'+num.replace(/\D/g,''):'tel:'+num.replace(/\s/g,'')}}
+}).catch(()=>{$('listino').textContent='Impossibile caricare il listino. Ricarica la pagina.'});
+</script></body></html>

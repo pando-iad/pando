@@ -1,0 +1,114 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pandò</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fredoka:wght@600&family=Inter&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.35 'Fragment Mono',monospace;background:#3a4d01;color:#f1f1f1}
+a{color:inherit}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 22px;z-index:2;pointer-events:none}
+header>*{pointer-events:auto}
+nav{position:relative;display:flex;background:#f1f1f1;color:#000;padding:6px;border-radius:59px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+nav a{position:relative;text-decoration:none;padding:12px clamp(8px,2vw,30px);border-radius:59px}
+.pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:59px;background:#d2d2d2;opacity:0;transition:translate .4s cubic-bezier(.3,.8,.3,1),width .4s cubic-bezier(.3,.8,.3,1),opacity .25s}
+.logo{font:600 44px 'Fredoka',sans-serif;text-decoration:none;color:#f1f1f1;transition:color .3s,scale .3s,rotate .3s}
+.logo.scuro{color:#000}
+section{min-height:100svh;padding:140px clamp(20px,4vw,54px) 80px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+#home{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#home h1{font:inherit;max-width:265px}
+.foto{display:flex;gap:8px}
+.foto img{width:min(280px,42vw);aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+.luogo{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
+.luogo img{width:80px;transform:rotate(13deg)}
+#filosofia{background:#ffd556;color:#000;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#filosofia div{max-width:686px}
+#filosofia .testo{font:24px/1.25 Inter,sans-serif;margin-top:24px;white-space:pre-line}
+.tarocco{position:relative;width:min(292px,60vw);aspect-ratio:544/526;overflow:hidden}.tarocco img{position:absolute;width:433.82%;height:311.79%;left:-138.24%;top:-28.9%;max-width:none}
+#produzione{background:#f1f1f1;color:#000}
+h2{font:600 44px 'Fredoka',sans-serif}
+.giorno{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:20px 0;border-top:2px solid #3a4d01}
+.giorno.oggi{color:#082fa5}
+.giorno li{margin-bottom:12px}
+ul{list-style:none;padding:0}
+li small{display:block;font:15px Inter,sans-serif}
+#contatti{background:#082fa5;color:#fff}
+.link a{text-decoration:none;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .3s}
+.link a:focus-visible{background-size:100% 2px}
+.link{display:flex;flex-wrap:wrap;justify-content:center;gap:56px}
+@media(max-width:640px){header{flex-direction:column-reverse;align-items:center;gap:4px;padding:10px}nav{padding:4px;font-size:15px}nav a{padding:6px 10px}.pill{top:4px;bottom:4px}.logo{font-size:30px}.giorno{grid-template-columns:1fr}}
+@media(hover:hover){.link a:hover{background-size:100% 2px}}
+/* Movimento: attivo solo se il sistema non chiede "Riduci movimento" */
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.foto img,.tarocco,.luogo img,.giorno li{transition:opacity .7s ease-out,translate .7s ease-out,scale .35s,rotate .35s}
+.appare{transition:opacity .7s ease-out,translate .7s ease-out,scale .35s,rotate .35s}
+.appare:not(.visto){opacity:0;translate:0 24px}
+.foto img+img{transition-delay:.12s,.12s,0s,0s}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.foto img:hover{scale:1.03}
+.tarocco:hover{scale:1.05;rotate:-2deg}
+.luogo img:hover{scale:1.12;rotate:-10deg}
+.logo:hover{scale:1.06;rotate:-3deg}
+.giorno li{transition-duration:.25s}
+.giorno li:hover{translate:10px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><nav><span class="pill" aria-hidden="true"></span><a href="#filosofia">Filosofia</a><a href="#produzione">Produzione</a><a href="#contatti">Contattaci</a></nav><a class="logo" href="#home" data-k="nome">Pandò</a></header>
+<section id="home"><h1 data-k="payoff"></h1>
+<div class="foto"><img src="assets/focaccia.png" alt="Focaccia"><img src="assets/pane.png" alt="Pane appena sfornato"></div>
+<p class="luogo"><img src="assets/guanti.png" alt=""><span data-k="luogo"></span></p></section>
+<section id="filosofia"><div><p data-k="intro"></p><p class="testo" data-k="filosofia"></p></div><figure class="tarocco"><img src="assets/tarocco.png" alt=""></figure></section>
+<section id="produzione"><h2>Produzione della settimana</h2><div id="settimana"></div></section>
+<section id="contatti"><p data-k="intro"></p><div class="link" id="link"></div><p class="luogo" data-k="luogo"></p></section>
+<script>
+const G=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e};
+document.querySelectorAll('img').forEach(i=>i.onerror=()=>i.hidden=true);
+
+// Comparsa allo scroll
+const vista=new IntersectionObserver(v=>v.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visto');vista.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});
+const appare=q=>document.querySelectorAll(q).forEach(e=>{e.classList.add('appare');vista.observe(e)});
+appare('.foto img,.tarocco,h2');
+
+// Pill del menu e colore del logo
+const nav=document.querySelector('nav'),pill=nav.querySelector('.pill'),voci=[...nav.querySelectorAll('a')],logo=document.querySelector('.logo'),sezioni=[...document.querySelectorAll('section')];
+let puntata=null,attiva=null;
+function muoviPill(){
+ const a=puntata||attiva;
+ if(!a){pill.style.opacity=0;return}
+ const nascosta=pill.style.opacity!=='1';
+ if(nascosta)pill.style.transition='opacity .25s';
+ pill.style.translate=a.offsetLeft+'px 0';pill.style.width=a.offsetWidth+'px';
+ if(nascosta){pill.offsetWidth;pill.style.transition=''}
+ pill.style.opacity=1}
+const sezioneA=y=>sezioni.find(s=>{const b=s.getBoundingClientRect();return b.top<=y&&b.bottom>y});
+function aggiorna(){
+ const l=sezioneA(logo.offsetTop+logo.offsetHeight/2),m=sezioneA(innerHeight/2);
+ if(l)logo.classList.toggle('scuro',l.id==='filosofia'||l.id==='produzione');
+ if(m)attiva=voci.find(a=>a.hash==='#'+m.id)||null;
+ muoviPill()}
+voci.forEach(a=>{
+ a.onpointerenter=e=>{if(e.pointerType==='mouse'){puntata=a;muoviPill()}};
+ a.onfocus=()=>{if(a.matches(':focus-visible')){puntata=a;muoviPill()}};
+ a.onblur=()=>{puntata=null;muoviPill()}});
+nav.onpointerleave=()=>{puntata=null;muoviPill()};
+addEventListener('scroll',aggiorna,{passive:true});
+addEventListener('resize',aggiorna);
+const misure=new ResizeObserver(aggiorna);misure.observe(nav);misure.observe(document.body);
+
+fetch('content.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{
+ document.querySelectorAll('[data-k]').forEach(e=>e.textContent=c[e.dataset.k]||'');
+ const oggi=G[(new Date().getDay()+6)%7], box=document.getElementById('settimana');
+ G.forEach(g=>{const p=c.prodotti.filter(x=>x.giorni.includes(g));if(!p.length)return;
+  const r=el('div','',box);r.className='giorno'+(g===oggi?' oggi':'');
+  el('h3',g===oggi?g+' (oggi)':g,r);const u=el('ul','',r);
+  p.forEach(x=>{const li=el('li',x.nome,u);el('small',x.descrizione,li)})});
+ const L=document.getElementById('link');
+ const add=(t,h)=>{el('a',t,L).href=h};
+ if(c.instagram)add('Instagram','https://instagram.com/'+c.instagram.replace('@',''));
+ if(c.email)add('Mail','mailto:'+c.email);
+ if(c.telefono)add(c.telefono,'tel:'+c.telefono.replace(/\s/g,''));
+}).catch(()=>{document.getElementById('settimana').textContent='Impossibile caricare il menu. Ricarica la pagina.'})
+.finally(()=>appare('h1,.luogo,#filosofia div,.giorno,#contatti>p:first-child,.link'));
+</script></body></html>
