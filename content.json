@@ -15,7 +15,7 @@
  },
  "prodotti": [
   {
-   "nome": "Pane A",
+   "nome": "Panino della buona sera",
    "categoria": "",
    "nota": "Peso da compilare",
    "prezzo": "4",
@@ -112,6 +112,17 @@
    "unita": "cad.",
    "minimo": "",
    "descrizione": "Descrizione da compilare",
+   "conservazione": "",
+   "giorni": []
+  },
+  {
+   "nome": "",
+   "categoria": "",
+   "nota": "",
+   "prezzo": "",
+   "unita": "cad.",
+   "minimo": "",
+   "descrizione": "",
    "conservazione": "",
    "giorni": []
   }
