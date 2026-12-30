@@ -1,130 +1,133 @@
 {
- "nome": "Pandò",
- "payoff": "Ogni giorno sforniamo delizie dolci e salate",
- "luogo": "Dalla Tuscia, Italia",
- "intro": "Pandò è una pasticceria e un forno, ma anche molto di più.",
- "filosofia": "È un luogo fisico e diffuso, uno spazio riconoscibile in cui ogni giorno prendono vita delizie appena sfornate. È il punto d’incontro tra tradizione artigianale e creatività contemporanea, dove il profumo del pane caldo e dei dolci appena usciti dal forno accompagna gesti antichi, ripetuti con cura e passione. Pandò racconta la stessa storia fatta di ingredienti selezionati, tempi lenti e attenzione ai dettagli, trasformando ogni prodotto in un’esperienza da condividere. È un posto in cui fermarsi, ritrovarsi e riconoscere il valore delle cose fatte bene, giorno dopo giorno.",
- "instagram": "",
- "email": "",
- "telefono": "+39 3927654127",
- "listino": {
-  "periodo": "Mese da compilare",
-  "whatsapp": "",
-  "ordina": "",
-  "ritira": "Da compilare: indirizzo, giorni e orari"
- },
- "prodotti": [
-  {
-   "nome": "Panino della buona sera",
-   "categoria": "",
-   "nota": "Peso da compilare",
-   "prezzo": "4",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "Da compilare",
-   "giorni": [
-    "Lunedì",
-    "Martedì",
-    "Mercoledì",
-    "Giovedì",
-    "Venerdì",
-    "Sabato"
-   ]
+  "nome": "Pandò",
+  "payoff": "Ogni giorno sforniamo delizie dolci e salate",
+  "luogo": "Dalla Tuscia, Italia",
+  "intro": "Pandò è una pasticceria e un forno, ma anche molto di più.",
+  "filosofia": "È un luogo fisico e diffuso, uno spazio riconoscibile in cui ogni giorno prendono vita delizie appena sfornate. È il punto d’incontro tra tradizione artigianale e creatività contemporanea, dove il profumo del pane caldo e dei dolci appena usciti dal forno accompagna gesti antichi, ripetuti con cura e passione. Pandò racconta la stessa storia fatta di ingredienti selezionati, tempi lenti e attenzione ai dettagli, trasformando ogni prodotto in un’esperienza da condividere. È un posto in cui fermarsi, ritrovarsi e riconoscere il valore delle cose fatte bene, giorno dopo giorno.",
+  "instagram": "",
+  "email": "",
+  "telefono": "+39 3927654127",
+  "listino": {
+    "periodo": "Mese da compilare",
+    "whatsapp": "",
+    "ordina": "",
+    "ritira": "Da compilare: indirizzo, giorni e orari"
   },
-  {
-   "nome": "Pane B",
-   "categoria": "Pane",
-   "nota": "Peso da compilare",
-   "prezzo": "3",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": [
-    "Lunedì"
-   ]
+  "prodotti": [
+    {
+      "nome": "Pane A",
+      "categoria": "Pane",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "Da compilare",
+      "giorni": [
+        "Lunedì"
+      ]
+    },
+    {
+      "nome": "Pane B",
+      "categoria": "Pane",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": [
+        "Lunedì"
+      ]
+    },
+    {
+      "nome": "Focaccia A",
+      "categoria": "Focacce",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": [
+        "Lunedì"
+      ]
+    },
+    {
+      "nome": "Focaccia B",
+      "categoria": "Focacce",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": [
+        "Martedì"
+      ]
+    },
+    {
+      "nome": "Dolce A",
+      "categoria": "Dolci",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "4 pz",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": []
+    },
+    {
+      "nome": "Dolce B",
+      "categoria": "Dolci",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": []
+    },
+    {
+      "nome": "Biscotti A",
+      "categoria": "Dolci",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": []
+    },
+    {
+      "nome": "Dolce delle feste",
+      "categoria": "Speciali di stagione",
+      "nota": "Peso da compilare",
+      "prezzo": "",
+      "unita": "cad.",
+      "minimo": "",
+      "descrizione": "Descrizione da compilare",
+      "conservazione": "",
+      "giorni": []
+    }
+  ],
+  "slides": [
+    "assets/pane.png",
+    "assets/focaccia.png",
+    "",
+    ""
+  ],
+  "produzione": {
+    "titolo": "La nostra produzione",
+    "testo": "Testo da compilare: che tipo di produzione fai, con quali ingredienti e con quali tempi.",
+    "slides": [
+      "assets/focaccia.png",
+      "assets/pane.png",
+      "",
+      ""
+    ]
   },
-  {
-   "nome": "Focaccia A",
-   "categoria": "Focacce",
-   "nota": "Peso da compilare",
-   "prezzo": "1.2",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": [
-    "Lunedì"
-   ]
-  },
-  {
-   "nome": "Focaccia B",
-   "categoria": "Focacce",
-   "nota": "Peso da compilare",
-   "prezzo": "5",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": [
-    "Martedì"
-   ]
-  },
-  {
-   "nome": "Dolce A",
-   "categoria": "Dolci",
-   "nota": "Peso da compilare",
-   "prezzo": "",
-   "unita": "cad.",
-   "minimo": "4 pz",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": []
-  },
-  {
-   "nome": "Dolce B",
-   "categoria": "Dolci",
-   "nota": "Peso da compilare",
-   "prezzo": "",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": []
-  },
-  {
-   "nome": "Biscotti A",
-   "categoria": "Dolci",
-   "nota": "Peso da compilare",
-   "prezzo": "",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": []
-  },
-  {
-   "nome": "Dolce delle feste",
-   "categoria": "",
-   "nota": "Peso da compilare",
-   "prezzo": "",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "Descrizione da compilare",
-   "conservazione": "",
-   "giorni": []
-  },
-  {
-   "nome": "",
-   "categoria": "",
-   "nota": "",
-   "prezzo": "",
-   "unita": "cad.",
-   "minimo": "",
-   "descrizione": "",
-   "conservazione": "",
-   "giorni": []
-  }
- ]
+  "filosofiaFoto": [
+    "assets/filosofia/segnaposto-ritratto.jpg"
+  ]
 }

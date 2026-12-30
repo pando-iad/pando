@@ -3,73 +3,117 @@
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fredoka:wght@600&family=Inter&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
+:root{--raggio:0}
 body{font:18px/1.35 'Fragment Mono',monospace;background:#3a4d01;color:#f1f1f1}
 a{color:inherit}
-header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 22px;z-index:2;pointer-events:none}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 22px;z-index:10;pointer-events:none}
 header>*{pointer-events:auto}
 nav{position:relative;display:flex;background:#f1f1f1;color:#000;padding:6px;border-radius:59px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 nav a{position:relative;text-decoration:none;padding:12px clamp(8px,2vw,30px);border-radius:59px}
 .pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:59px;background:#d2d2d2;opacity:0;transition:translate .4s cubic-bezier(.3,.8,.3,1),width .4s cubic-bezier(.3,.8,.3,1),opacity .25s}
 .logo{font:600 44px 'Fredoka',sans-serif;text-decoration:none;color:#f1f1f1;transition:color .3s,scale .3s,rotate .3s}
 .logo.scuro{color:#000}
-section{min-height:100svh;padding:140px clamp(20px,4vw,54px) 80px;display:flex;flex-direction:column;justify-content:center;gap:40px}
-#home{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+section{overflow-x:clip;min-height:100svh;padding:140px clamp(20px,4vw,54px) 80px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+#home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:1fr auto;align-items:center;gap:32px 48px;padding-top:120px;padding-bottom:40px}
+#home .luogo{grid-column:1/-1}
+#home{padding-right:32px}
+.slides{position:relative;justify-self:end;width:min(100%,calc(min(74svh,820px) * 438 / 548));aspect-ratio:438/548;overflow:hidden;border-radius:var(--raggio)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.slides img.on{opacity:1}
 #home h1{font:inherit;max-width:265px}
-.foto{display:flex;gap:8px}
-.foto img{width:min(280px,42vw);aspect-ratio:4/5;object-fit:cover;border-radius:14px}
 .luogo{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
 .luogo img{width:80px;transform:rotate(13deg)}
 #filosofia{background:#ffd556;color:#000;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
-#filosofia div{max-width:686px}
+#filosofia div{max-width:686px;flex:1 1 360px}
 #filosofia .testo{font:24px/1.25 Inter,sans-serif;margin-top:24px;white-space:pre-line}
 .tarocco{position:relative;width:min(292px,60vw);aspect-ratio:544/526;overflow:hidden}.tarocco img{position:absolute;width:433.82%;height:311.79%;left:-138.24%;top:-28.9%;max-width:none}
 #produzione{background:#f1f1f1;color:#000}
-h2{font:600 44px 'Fredoka',sans-serif}
-.giorno{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:20px 0;border-top:2px solid #3a4d01}
-.giorno.oggi{color:#082fa5}
-.giorno li{margin-bottom:12px}
-ul{list-style:none;padding:0}
-li small{display:block;font:15px Inter,sans-serif}
+h2{font:600 44px/1.1 'Fredoka',sans-serif}
+#produzione{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;align-items:center;gap:40px 64px}
+.prod-testo p{font:22px/1.4 Inter,sans-serif;margin:20px 0 32px;max-width:48ch;white-space:pre-line}
+.bottone{display:inline-block;background:#3a4d01;color:#f1f1f1;text-decoration:none;padding:16px 30px;border-radius:59px;transition:background-color .3s}
+.bottone:hover{background:#082fa5}
 #contatti{background:#082fa5;color:#fff}
 .link a{text-decoration:none;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .3s}
 .link a:focus-visible{background-size:100% 2px}
 .link{display:flex;flex-wrap:wrap;justify-content:center;gap:56px}
-@media(max-width:640px){header{flex-direction:column-reverse;align-items:center;gap:4px;padding:10px}nav{padding:4px;font-size:15px}nav a{padding:6px 10px}.pill{top:4px;bottom:4px}.logo{font-size:30px}.giorno{grid-template-columns:1fr}}
+@media(max-width:640px){header{flex-direction:column-reverse;align-items:center;gap:4px;padding:10px}nav{padding:4px;font-size:15px}nav a{padding:6px 10px}.pill{top:4px;bottom:4px}.logo{font-size:30px}}
+@media(max-width:760px){#home,#produzione{grid-template-columns:1fr}#home{grid-template-rows:auto;padding-right:20px}.slides{justify-self:center;width:100%}}
 @media(hover:hover){.link a:hover{background-size:100% 2px}}
+/* Filosofia: protagonista la frase. Produzione: protagonista la foto. */
+#filosofia{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;align-content:stretch;gap:32px 16px;padding:128px 32px 56px}
+#filosofia .manifesto{grid-column:1/11;grid-row:1;font:600 clamp(44px,min(6.4vw,11svh),112px)/1.02 'Fredoka',sans-serif;text-wrap:balance}
+#filosofia .testo{grid-column:2/7;grid-row:2;align-self:end;max-width:52ch;margin:0;font:15px/1.6 'Fragment Mono',monospace}
+.disegno{grid-column:11/13;grid-row:1;align-self:end;justify-self:center;width:min(140px,100%);rotate:-9deg}
+#produzione{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-content:stretch;align-items:end;gap:16px;padding:112px 32px 48px}
+.prod-testo{grid-column:10/13;position:relative}
+.prod-testo h2{font:inherit}
+.prod-testo p{font:inherit;margin:16px 0 28px;max-width:28ch}
+.disegno-guanti{position:absolute;width:84px;right:0;bottom:calc(100% + 24px);rotate:13deg;filter:brightness(.25)}
+@media(max-width:760px){
+#filosofia,#produzione{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:120px 20px 56px}
+#filosofia .manifesto,#filosofia .testo,.prod-testo{grid-column:1;grid-row:auto}
+#filosofia .manifesto{font-size:42px}
+.disegno{display:none}
+}
+/* Filosofia: un solo ritratto. Produzione: foto che scorrono come in home */
+.ritratto{grid-column:7/13;grid-row:2;align-self:end;justify-self:center;width:min(100%,30svh,340px);aspect-ratio:4/5;margin:0}
+.ritratto img{width:100%;height:100%;object-fit:cover;border-radius:var(--raggio)}
+#prod-slides{grid-column:1/9;grid-row:1;align-self:center;justify-self:start;width:min(100%,(100svh - 165px) * .8,640px);margin:0 0 0 2vw}
+.prod-testo{grid-row:1}
+@media(max-width:760px){
+.ritratto{grid-column:1;grid-row:auto;width:64%}
+#prod-slides{grid-column:1;grid-row:auto;width:100%;margin:0 0 24px}
+.prod-testo{grid-row:auto}
+.disegno-guanti{display:none}
+}
+/* Contatti: testo al centro, strumenti del forno sparsi intorno */
+#contatti{position:relative;align-items:center;text-align:center}
+#contatti .link{font-size:clamp(20px,2.4vw,32px);gap:24px clamp(32px,6vw,88px)}
+#contatti .luogo{position:absolute;left:0;bottom:28px;z-index:1;opacity:1!important;translate:none!important}
+.attrezzo{position:absolute;pointer-events:none;height:auto;filter:brightness(0) invert(1)}
+.a1{width:clamp(56px,9vw,150px);left:7%;top:19%;rotate:-8deg}
+.a2{width:clamp(72px,11vw,180px);left:46%;top:13%;rotate:6deg}
+.a3{width:clamp(30px,4.2vw,70px);right:9%;top:17%;rotate:24deg}
+.a4{width:clamp(88px,13vw,220px);right:16%;bottom:7%;rotate:8deg}
+.a5{width:clamp(96px,15vw,250px);left:12%;bottom:11%;rotate:-6deg}
+.a6{width:clamp(30px,min(4.6vw,6svh),76px);left:48%;bottom:13%;rotate:-62deg}
+@media(max-width:760px){.a1{top:15%}.a2{top:21%}.a3{top:14%}.a4{right:8%;bottom:8%}.a5{left:6%;bottom:19%}.a6{left:46%;bottom:9%}}
 /* Movimento: attivo solo se il sistema non chiede "Riduci movimento" */
 @media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
-.foto img,.tarocco,.luogo img,.giorno li{transition:opacity .7s ease-out,translate .7s ease-out,scale .35s,rotate .35s}
+.tarocco,.luogo img{transition:opacity .7s ease-out,translate .7s ease-out,scale .35s,rotate .35s}
 .appare{transition:opacity .7s ease-out,translate .7s ease-out,scale .35s,rotate .35s}
 .appare:not(.visto){opacity:0;translate:0 24px}
-.foto img+img{transition-delay:.12s,.12s,0s,0s}
+.slides img{transition:opacity .6s ease}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
-.foto img:hover{scale:1.03}
-.tarocco:hover{scale:1.05;rotate:-2deg}
 .luogo img:hover{scale:1.12;rotate:-10deg}
 .logo:hover{scale:1.06;rotate:-3deg}
-.giorno li{transition-duration:.25s}
-.giorno li:hover{translate:10px 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Evidenziazione: segue il colore di ogni sezione */
+::selection{background:#3a4d01;color:#f1f1f1}
+#home ::selection{background:#f1f1f1;color:#3a4d01}
+#filosofia ::selection{background:#000;color:#ffd556}
+#contatti ::selection{background:#fff;color:#082fa5}
 </style></head><body>
 <header><nav><span class="pill" aria-hidden="true"></span><a href="#filosofia">Filosofia</a><a href="#produzione">Produzione</a><a href="#contatti">Contattaci</a></nav><a class="logo" href="#home" data-k="nome">Pandò</a></header>
 <section id="home"><h1 data-k="payoff"></h1>
-<div class="foto"><img src="assets/focaccia.png" alt="Focaccia"><img src="assets/pane.png" alt="Pane appena sfornato"></div>
+<div class="slides" id="slides"><img class="on" src="assets/pane.png" alt="Pane appena sfornato"></div>
 <p class="luogo"><img src="assets/guanti.png" alt=""><span data-k="luogo"></span></p></section>
-<section id="filosofia"><div><p data-k="intro"></p><p class="testo" data-k="filosofia"></p></div><figure class="tarocco"><img src="assets/tarocco.png" alt=""></figure></section>
-<section id="produzione"><h2>Produzione della settimana</h2><div id="settimana"></div></section>
-<section id="contatti"><p data-k="intro"></p><div class="link" id="link"></div><p class="luogo" data-k="luogo"></p></section>
+<section id="filosofia"><h2 class="manifesto" data-k="intro"></h2><p class="testo" data-k="filosofia"></p><figure class="tarocco disegno"><img src="assets/tarocco.png" alt=""></figure><figure class="ritratto" id="ritratto"><img id="ritratto-img" src="assets/filosofia/segnaposto-ritratto.jpg" alt="Ritratto"></figure></section>
+<section id="produzione"><div class="slides" id="prod-slides"><img class="on" src="assets/focaccia.png" alt="La nostra produzione"></div>
+<div class="prod-testo"><h2 id="prod-titolo">La nostra produzione</h2><p id="prod-desc"></p><a class="bottone" href="catalogo/">Guarda il catalogo</a><img class="disegno-guanti" src="assets/guanti.png" alt=""></div></section>
+<section id="contatti"><p data-k="intro"></p><div class="link" id="link"></div><p class="luogo" data-k="luogo"></p><img class="attrezzo a1" src="assets/disegni/pennello.png" alt=""><img class="attrezzo a2" src="assets/disegni/ciotola.png" alt=""><img class="attrezzo a3" src="assets/disegni/frusta.png" alt=""><img class="attrezzo a4" src="assets/disegni/tarocco.png" alt=""><img class="attrezzo a5" src="assets/disegni/spatola-gomito.png" alt=""><img class="attrezzo a6" src="assets/disegni/spatola.png" alt=""></section>
 <script>
-const G=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
 const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e};
 document.querySelectorAll('img').forEach(i=>i.onerror=()=>i.hidden=true);
 
 // Comparsa allo scroll
 const vista=new IntersectionObserver(v=>v.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visto');vista.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});
 const appare=q=>document.querySelectorAll(q).forEach(e=>{e.classList.add('appare');vista.observe(e)});
-appare('.foto img,.tarocco,h2');
+appare('.slides,.ritratto');
 
 // Pill del menu e colore del logo
 const nav=document.querySelector('nav'),pill=nav.querySelector('.pill'),voci=[...nav.querySelectorAll('a')],logo=document.querySelector('.logo'),sezioni=[...document.querySelectorAll('section')];
@@ -97,18 +141,30 @@ addEventListener('scroll',aggiorna,{passive:true});
 addEventListener('resize',aggiorna);
 const misure=new ResizeObserver(aggiorna);misure.observe(nav);misure.observe(document.body);
 
+// Foto in home e in produzione: cambiano ogni 2 secondi
+function avvia(id,lista){
+ if(!lista.length)return;
+ const box=document.getElementById(id);box.textContent='';
+ lista.forEach((src,n)=>{const i=el('img','',box);i.alt='Foto Pandò '+(n+1);i.onerror=()=>i.remove();i.src=src;if(!n)i.className='on'});
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ setInterval(()=>{const f=[...box.children];if(f.length<2||document.hidden)return;
+  const n=f.findIndex(i=>i.classList.contains('on'));f.forEach(i=>i.classList.remove('on'));f[(n+1)%f.length].classList.add('on')},2000)}
+
 fetch('content.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{
  document.querySelectorAll('[data-k]').forEach(e=>e.textContent=c[e.dataset.k]||'');
- const oggi=G[(new Date().getDay()+6)%7], box=document.getElementById('settimana');
- G.forEach(g=>{const p=c.prodotti.filter(x=>x.giorni.includes(g));if(!p.length)return;
-  const r=el('div','',box);r.className='giorno'+(g===oggi?' oggi':'');
-  el('h3',g===oggi?g+' (oggi)':g,r);const u=el('ul','',r);
-  p.forEach(x=>{const li=el('li',x.nome,u);el('small',x.descrizione,li)})});
+ const P=c.produzione||{};
+ if(P.titolo)document.getElementById('prod-titolo').textContent=P.titolo;
+ document.getElementById('prod-desc').textContent=P.testo||'';
+ avvia('slides',(c.slides||[]).filter(Boolean));
+ avvia('prod-slides',(P.slides||[P.foto,P.foto2]).filter(Boolean));
+ const R=(c.filosofiaFoto||[])[0];
+ if(R)document.getElementById('ritratto-img').src=R;
  const L=document.getElementById('link');
- const add=(t,h)=>{el('a',t,L).href=h};
- if(c.instagram)add('Instagram','https://instagram.com/'+c.instagram.replace('@',''));
- if(c.email)add('Mail','mailto:'+c.email);
- if(c.telefono)add(c.telefono,'tel:'+c.telefono.replace(/\s/g,''));
-}).catch(()=>{document.getElementById('settimana').textContent='Impossibile caricare il menu. Ricarica la pagina.'})
-.finally(()=>appare('h1,.luogo,#filosofia div,.giorno,#contatti>p:first-child,.link'));
+ const add=(t,h)=>{const a=el('a',t,L);if(h)a.href=h};
+ const tel=(c.telefono||'').replace(/\D/g,'');
+ add('Instagram',c.instagram&&'https://instagram.com/'+c.instagram.replace('@',''));
+ add('WhatsApp',tel&&'https://wa.me/'+tel);
+ add('Email',c.email&&'mailto:'+c.email);
+}).catch(()=>{document.getElementById('prod-desc').textContent='Impossibile caricare i contenuti. Ricarica la pagina.'})
+.finally(()=>appare('h1,.luogo,#filosofia .manifesto,#filosofia .testo,.prod-testo,#contatti>p:first-child,.link'));
 </script></body></html>

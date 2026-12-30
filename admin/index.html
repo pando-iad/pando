@@ -13,9 +13,11 @@ button{font:inherit;padding:10px 16px}
 <div id="login"><label>Proprietario GitHub<input id="o"></label><label>Nome repository<input id="r"></label><label>Token<input id="t" type="password"></label><button id="entra">Entra</button></div>
 <div id="app" hidden>
 <h2>Testi e contatti</h2><div id="testi"></div>
-<h2>Foto</h2><label>Pane<input type="file" accept="image/*" data-f="pane"></label><label>Focaccia<input type="file" accept="image/*" data-f="focaccia"></label>
+<h2>Foto in home (4, cambiano ogni 2 secondi)</h2><div id="slides"></div>
+<h2>Foto filosofia (ritratto)</h2><div id="filo"></div>
+<h2>Sezione produzione</h2><p><a href="../catalogo/" target="_blank">Apri il catalogo</a></p><div id="produzione"></div>
 <h2>Listino: informazioni</h2><p><a href="../menu/" target="_blank">Apri la pagina del listino</a></p><div id="listino"></div>
-<h2>Prodotti</h2><p>Tutti i prodotti compaiono nel listino, nell'ordine in cui sono qui. Quelli con almeno un giorno compaiono anche nella produzione della settimana.</p><datalist id="categorie"></datalist><div id="prodotti"></div><button id="nuovo">Aggiungi prodotto</button>
+<h2>Prodotti</h2><p>Tutti i prodotti compaiono nel listino, nell'ordine in cui sono qui. Compaiono anche nel catalogo, con foto, descrizione e giorni (senza prezzi).</p><datalist id="categorie"></datalist><div id="prodotti"></div><button id="nuovo">Aggiungi prodotto</button>
 <p><button id="salva">Pubblica</button> <button id="esci">Esci</button></p></div>
 <p id="stato" role="status"></p>
 <script>
@@ -30,9 +32,21 @@ const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 function campo(o,k,p,lungo,nome){const l=el('label',nome||k,p),i=el(lungo?'textarea':'input','',l);if(lungo)i.rows=6;i.value=o[k]||'';i.oninput=()=>o[k]=i.value;return i}
 const aperti=new Set();
+function campoFoto(p,nome,attuale,cartella,imposta){
+ const l=el('label',nome+(attuale?' (caricata: '+attuale.split('/').pop()+')':' (vuota)'),p),i=el('input','',l);i.type='file';i.accept='image/*';
+ i.onchange=()=>{const path=cartella+Date.now()+'.jpg';caricaFoto(i,path,()=>{imposta(path);disegna();say('Foto caricata. Premi Pubblica per mostrarla.')})};
+ if(attuale)el('button','Togli foto',p).onclick=()=>{imposta('');disegna()}}
 function disegna(){
  $('testi').textContent='';$('prodotti').textContent='';
  ['nome','payoff','luogo','intro','filosofia','instagram','email','telefono'].forEach(k=>campo(data,k,$('testi'),k==='filosofia'));
+ $('slides').textContent='';data.slides=data.slides||[];
+ [0,1,2,3].forEach(n=>campoFoto($('slides'),'Foto '+(n+1),data.slides[n],'assets/home/',v=>data.slides[n]=v));
+ $('filo').textContent='';data.filosofiaFoto=data.filosofiaFoto||[];
+ ['Ritratto'].forEach((t,n)=>campoFoto($('filo'),t,data.filosofiaFoto[n],'assets/filosofia/',v=>data.filosofiaFoto[n]=v));
+ $('produzione').textContent='';data.produzione=data.produzione||{};
+ campo(data.produzione,'titolo',$('produzione'),0,'Titolo');campo(data.produzione,'testo',$('produzione'),1,'Testo introduttivo');
+ const P=data.produzione;P.slides=P.slides||[P.foto,P.foto2];delete P.foto;delete P.foto2;
+ [0,1,2,3].forEach(n=>campoFoto($('produzione'),'Foto '+(n+1)+' (scorrono ogni 2 secondi)',P.slides[n],'assets/produzione/',v=>P.slides[n]=v));
  $('listino').textContent='';data.listino=data.listino||{};
  [['periodo','Periodo (es. Gennaio 2027)'],['whatsapp','WhatsApp (con prefisso +39; se vuoto si usa il telefono)'],['ritira','Dove e quando: indirizzo, giorni e orari',1],['ordina','Come ordinare (se vuoto non compare)',1]].forEach(([k,t,l])=>campo(data.listino,k,$('listino'),l,t));
  $('categorie').textContent='';new Set(data.prodotti.map(p=>p.categoria).filter(Boolean)).forEach(c=>el('option','',$('categorie')).value=c);
@@ -69,7 +83,6 @@ async function caricaFoto(inp,path,fatto){const file=inp.files[0];if(!file)retur
   let old;try{old=(await api(path)).sha}catch(e){if(e.status!==404)throw e}
   await api(path,{method:'PUT',body:JSON.stringify({message:'Aggiorna foto',content:c.toDataURL('image/jpeg',.82).split(',')[1],sha:old})});fatto()}
  catch(e){say('Foto non caricata. Prova con un JPG o PNG.')}}
-document.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>caricaFoto(inp,`assets/${inp.dataset.f}.png`,()=>say('Foto pubblicata.')));
 try{cfg=JSON.parse(localStorage.getItem('cms'))}catch(e){}
 if(cfg){$('o').value=cfg.o;$('r').value=cfg.r;$('t').value=cfg.t;entra()}
 </script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pandò · Catalogo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fredoka:wght@600&family=Inter&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--raggio:0}
+body{font:18px/1.35 'Fragment Mono',monospace;background:#f1f1f1;color:#000}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#082fa5;color:#f1f1f1;padding:20px 22px}
+.logo{font:600 40px 'Fredoka',sans-serif;text-decoration:none}
+.indietro{background:#f1f1f1;color:#000;text-decoration:none;padding:12px 24px;border-radius:59px;font-size:16px}
+h1,h2{font-family:'Fredoka',sans-serif;font-weight:600;line-height:1.1}
+h1{font-size:clamp(40px,8vw,72px);padding:56px clamp(20px,4vw,54px) 32px}
+section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,5vw,72px);padding:clamp(32px,6vw,72px) clamp(20px,6vw,88px)}
+section:nth-of-type(even) figure{order:2}
+section:nth-of-type(4n+2){background:#082fa5;color:#fff}
+section:nth-of-type(4n+3){background:#ffd556}
+section:nth-of-type(4n+4){background:#3a4d01;color:#f1f1f1}
+.info{justify-self:center;width:100%;max-width:480px}
+figure{border-radius:var(--raggio);aspect-ratio:1;width:100%;max-width:480px;justify-self:center;position:relative;overflow:hidden;background:#c9d3a4}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+figure.vuota img{inset:25%;width:50%;height:50%;object-fit:contain}
+h2{font-size:clamp(24px,2.6vw,34px);margin-bottom:8px;overflow-wrap:anywhere;text-wrap:balance}
+.info p{font-size:15px;margin-top:12px;max-width:52ch;white-space:pre-line}
+.info .testo{font:16px/1.5 Inter,sans-serif}
+@media(max-width:760px){section{grid-template-columns:1fr}section:nth-of-type(even) figure{order:0}}
+/* Evidenziazione: segue il colore di ogni sezione */
+::selection{background:#3a4d01;color:#f1f1f1}
+header ::selection,section:nth-of-type(4n+2) ::selection{background:#fff;color:#082fa5}
+section:nth-of-type(4n+3) ::selection{background:#000;color:#ffd556}
+section:nth-of-type(4n+4) ::selection{background:#f1f1f1;color:#3a4d01}
+</style></head><body>
+<header><a class="logo" href="../" id="nome">Pandò</a><a class="indietro" href="../#produzione">Torna alla home</a></header>
+<main id="catalogo"><h1>Catalogo</h1></main>
+<script>
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p&&p.append(e);return e};
+const box=document.getElementById('catalogo');
+fetch('../content.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(c=>{
+ document.getElementById('nome').textContent=c.nome||'Pandò';
+ c.prodotti.filter(p=>p.nome).forEach(p=>{
+  const s=el('section','',box),f=el('figure','',s),i=el('img','',f),d=el('div','',s);d.className='info';
+  const vuota=()=>{f.className='vuota';i.onerror=null;i.src='../assets/guanti.png';i.alt=''};
+  i.loading='lazy';i.alt=p.nome;i.onerror=vuota;if(p.foto)i.src='../'+p.foto;else vuota();
+  el('h2',p.nome,d);
+  const meta=[p.categoria,p.nota,p.minimo&&'min. '+p.minimo].filter(Boolean).join(' · ');if(meta)el('p',meta,d);
+  if(p.descrizione)el('p',p.descrizione,d).className='testo';
+  if(p.giorni&&p.giorni.length)el('p','Lo trovi: '+p.giorni.join(', '),d);
+  if(p.conservazione)el('p','Conservazione: '+p.conservazione,d)})
+}).catch(()=>el('p','Impossibile caricare il catalogo. Ricarica la pagina.',box));
+</script></body></html>
