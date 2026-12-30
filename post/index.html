@@ -1,0 +1,277 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pandò · Crea post</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.4 'Fragment Mono',monospace;background:#f1f1f1;color:#000;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-rows:100svh;height:100svh}
+::selection{background:#3a4d01;color:#f1f1f1}
+aside{overflow:auto;min-height:0;padding:24px;background:#fff}
+h1{font:600 32px 'Fredoka',sans-serif;margin-bottom:8px}
+fieldset{border:0;padding:0;margin-top:20px;min-width:0}
+legend,.et{display:block;margin-bottom:8px}
+.scelte{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:59px;padding:10px 16px;background:#eaeaea;color:#000}
+button[aria-pressed=true]{background:#000;color:#fff}
+.colore{width:44px;height:44px;padding:0;border:1px solid #0002}
+.colore[aria-pressed=true]{outline:3px solid #000;outline-offset:2px}
+textarea,select,input[type=file]{font:inherit;width:100%;padding:10px;border:1px solid #bbb;background:#fff}
+textarea{resize:vertical;margin-bottom:12px}
+input[type=range]{width:100%;accent-color:#3a4d01}
+.interruttore{position:relative;display:flex;align-items:center;gap:12px;cursor:pointer}
+.interruttore input{position:absolute;opacity:0;width:1px;height:1px}
+.interruttore span{width:48px;height:28px;border-radius:59px;background:#ccc;position:relative;transition:background .2s}
+.interruttore span::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:translate .2s}
+.interruttore input:checked+span{background:#3a4d01}
+.interruttore input:checked+span::after{translate:20px 0}
+.interruttore input:focus-visible+span{outline:2px solid #000;outline-offset:2px}
+.adesivo{width:64px;height:64px;padding:8px;border-radius:12px}
+.adesivo img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
+.aiuto{margin:10px 0}
+#scarica{width:100%;margin-top:24px;padding:16px;background:#3a4d01;color:#f1f1f1}
+#stato{margin-top:8px;min-height:1.4em}
+main{display:flex;align-items:center;justify-content:center;padding:24px;min-height:0;min-width:0}
+canvas{max-width:100%;max-height:calc(100svh - 48px);box-shadow:0 8px 28px #0002;touch-action:none}
+canvas.foto{cursor:grab}
+[hidden]{display:none!important}
+@media(max-width:760px){body{display:flex;flex-direction:column-reverse;justify-content:flex-end;height:auto}main{padding:16px}canvas{max-height:60svh}aside{overflow:visible}}
+</style></head><body>
+<aside>
+<h1>Crea un post</h1>
+<fieldset><legend>Formato</legend><div class="scelte" id="formato"></div></fieldset>
+<fieldset><legend>Layout</legend><div class="scelte" id="layout"></div></fieldset>
+<fieldset><label class="et" for="sopra">Titoletto sopra (facoltativo)</label><textarea id="sopra" rows="1"></textarea>
+<label class="et" for="titolo">Titolo</label><textarea id="titolo" rows="3"></textarea>
+<label class="et" for="testo">Testo piccolo (facoltativo)</label><textarea id="testo" rows="3"></textarea></fieldset>
+<fieldset><legend>Allineamento</legend><div class="scelte" id="allinea"></div></fieldset>
+<fieldset><legend>Grandezza testo</legend><div class="scelte" id="taglia"></div></fieldset>
+<fieldset id="box-sfondo"><legend>Sfondo</legend><div class="scelte" id="sfondo"></div></fieldset>
+<fieldset id="box-foto"><label class="et" for="file">Foto</label><input type="file" id="file" accept="image/*">
+<label class="et" for="zoom" style="margin-top:12px">Ingrandisci (trascina la foto per spostarla)</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></fieldset>
+<fieldset><label class="interruttore"><input type="checkbox" id="logo" role="switch" checked><span></span>Logo Pandò</label></fieldset>
+<fieldset><legend>Sticker (tocca per aggiungere)</legend><div class="scelte" id="album"></div>
+<p class="aiuto">Trascinali sull'anteprima. Dal pallino bianco li ingrandisci e li ruoti, con la × li togli.</p>
+<div id="sel" hidden><span class="et">Colore dello sticker scelto</span><div class="scelte" id="tinte"></div>
+<div class="scelte" style="margin-top:12px"><button type="button" id="meno">Più piccolo</button><button type="button" id="piu">Più grande</button><button type="button" id="ruota">Ruota</button><button type="button" id="via">✕ Elimina</button></div></div></fieldset>
+<button id="scarica" type="button">Scarica PNG</button><p id="stato" role="status"></p>
+</aside>
+<main><canvas id="tela" role="img" aria-label="Anteprima del post"></canvas></main>
+<script>
+const $=id=>document.getElementById(id),W=1080,M=80;
+const FORMATI={post:['Post 4:5',1350],quadrato:['Quadrato',1080],storia:['Storia 9:16',1920]};
+const LAYOUT={testo:'Solo testo',sotto:'Foto sotto',sopra:'Foto sopra',dentro:'Testo sulla foto'};
+const TAGLIE={s:['S',68,30],m:['M',104,36],l:['L',150,44],xl:['XL',210,56]};
+const SFONDI={verde:['#3a4d01','#f1f1f1'],giallo:['#ffd556','#000000'],blu:['#082fa5','#ffffff'],bianco:['#f1f1f1','#3a4d01']};
+const DISEGNI={guanti:'Guanti',tarocco:'Tarocco',frusta:'Frusta',ciotola:'Ciotola',pennello:'Pennello',spatola:'Spatola','spatola-gomito':'Spatola a gomito'};
+const s={formato:'post',layout:'testo',taglia:'l',sfondo:'giallo',stickers:[],scelto:null,foto:null,zoom:1,x:0,y:0,logo:true,allinea:'sinistra'};
+const tela=$('tela'),img={};
+
+function gruppo(chiave,voci,crea){
+ for(const [k,v] of Object.entries(voci)){
+  const b=document.createElement('button');b.type='button';b.dataset.v=k;crea(b,v,k);
+  b.onclick=()=>{s[chiave]=k;aggiorna()};$(chiave).append(b)}}
+gruppo('formato',FORMATI,(b,v)=>b.textContent=v[0]);
+gruppo('layout',LAYOUT,(b,v)=>b.textContent=v);
+gruppo('allinea',{sinistra:'Sinistra',centro:'Centro'},(b,v)=>b.textContent=v);
+gruppo('taglia',TAGLIE,(b,v)=>b.textContent=v[0]);
+gruppo('sfondo',SFONDI,(b,v,k)=>{b.className='colore';b.style.background=v[0];b.title=k;b.setAttribute('aria-label',k)});
+const percorso=n=>n==='guanti'?'../assets/guanti.png':'../assets/disegni/'+n+'.png';
+// x e y sono frazioni del post, così gli sticker restano al loro posto cambiando formato
+const nuovo=(n,x,y)=>({n,x,y,lato:260,gradi:0,tinta:'auto'});
+for(const [k,v] of Object.entries(DISEGNI)){
+ const b=document.createElement('button');b.type='button';b.className='adesivo';b.title=v;b.setAttribute('aria-label','Aggiungi '+v);
+ const i=document.createElement('img');i.src=percorso(k);i.alt='';b.append(i);
+ b.onclick=()=>{const g=s.stickers.length%5;s.scelto=nuovo(k,.5+g*.06,.72-g*.04);s.stickers.push(s.scelto);carica(k);aggiorna()};
+ $('album').append(b)}
+const TINTE={auto:'Automatico',bianco:'#ffffff',nero:'#000000',verde:'#3a4d01',giallo:'#ffd556',blu:'#082fa5'};
+for(const [k,v] of Object.entries(TINTE)){
+ const b=document.createElement('button');b.type='button';b.dataset.v=k;
+ if(k==='auto')b.textContent=v;else{b.className='colore';b.style.background=v;b.title=k;b.setAttribute('aria-label',k)}
+ b.onclick=()=>{s.scelto.tinta=k;aggiorna()};$('tinte').append(b)}
+const cambia=f=>()=>{if(s.scelto){f(s.scelto);aggiorna()}};
+$('meno').onclick=cambia(a=>a.lato=Math.max(80,a.lato/1.2));
+$('piu').onclick=cambia(a=>a.lato=Math.min(1400,a.lato*1.2));
+$('ruota').onclick=cambia(a=>a.gradi=(a.gradi+15)%360);
+const elimina=cambia(a=>{s.stickers=s.stickers.filter(b=>b!==a);s.scelto=null});
+$('via').onclick=elimina;
+addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&s.scelto&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();elimina()}});
+
+function carica(nome){
+ if(!nome||img[nome]!==undefined)return;
+ img[nome]=null;const i=new Image();i.onload=()=>{img[nome]=i;disegna()};
+ i.src=percorso(nome)}
+
+// Testo a capo: rispetta gli "a capo" scritti e spezza le parole troppo lunghe
+function righe(c,testo,max){
+ const out=[];
+ for(const par of testo.split('\n')){
+  let r='';
+  for(let p of par.split(/\s+/).filter(Boolean)){
+   const prova=r?r+' '+p:p;
+   if(c.measureText(prova).width<=max){r=prova;continue}
+   if(r){out.push(r);r=''}
+   while(c.measureText(p).width>max&&p.length>1){
+    let n=p.length-1;while(n>1&&c.measureText(p.slice(0,n)).width>max)n--;
+    out.push(p.slice(0,n));p=p.slice(n)}
+   r=p}
+  out.push(r)}
+ return out}
+
+// Impagina titolo e testo; se non ci stanno, rimpicciolisce
+function impagina(c,max,alto){
+ let [,t,p]=TAGLIE[s.taglia];const T=$('titolo').value.trim(),P=$('testo').value.trim(),O=$('sopra').value.trim();
+ for(let giro=0;;giro++){
+  c.font=`600 ${t}px Fredoka`;const rt=T?righe(c,T,max):[];
+  const parolaLunga=T.split(/\s+/).some(w=>c.measureText(w).width>max);
+  c.font=`${p}px "Fragment Mono"`;const rp=P?righe(c,P,max):[],ro=O?righe(c,O,max):[];
+  const ho=ro.length*p*1.45+(ro.length&&(rt.length||rp.length)?p*.7:0);
+  const h=ho+rt.length*t*1.05+(rt.length&&rp.length?p:0)+rp.length*p*1.45;
+  if((h<=alto&&!parolaLunga)||giro>40)return{ro,ho,rt,rp,t,p,h};
+  t*=.94;p=Math.max(22,p*.97)}}
+
+function scrivi(c,l,x,y,colore){
+ c.fillStyle=colore;c.textBaseline='top';
+ if(s.allinea==='centro'){c.textAlign='center';x=W/2}
+ let base=y;c.font=`${l.p}px "Fragment Mono"`;for(const r of l.ro){c.fillText(r,x,base);base+=l.p*1.45}
+ y+=l.ho;
+ c.font=`600 ${l.t}px Fredoka`;for(const r of l.rt){c.fillText(r,x,y);y+=l.t*1.05}
+ if(l.rt.length&&l.rp.length)y+=l.p;
+ c.font=`${l.p}px "Fragment Mono"`;for(const r of l.rp){c.fillText(r,x,y);y+=l.p*1.45}
+ c.textAlign='left'}
+
+// parte utile del file: quello dei guanti ha molto margine vuoto
+const ritaglio=n=>n==='guanti'?[178,77,721,604]:[0,0,img[n].width,img[n].height];
+function misure(a,H){const [,,sw,sh]=ritaglio(a.n),k=a.lato/Math.max(sw,sh);return{cx:a.x*W,cy:a.y*H,w:sw*k,h:sh*k}}
+const tinti={};
+function colorato(n,colore){
+ return tinti[n+colore]||=(()=>{const [sx,sy,sw,sh]=ritaglio(n),o=document.createElement('canvas');o.width=sw;o.height=sh;
+  const q=o.getContext('2d');q.drawImage(img[n],sx,sy,sw,sh,0,0,sw,sh);
+  q.globalCompositeOperation='source-in';q.fillStyle=colore;q.fillRect(0,0,sw,sh);return o})()}
+function attacca(c,H,auto){
+ for(const a of s.stickers){
+  if(!img[a.n])continue;const m=misure(a,H);
+  c.save();c.translate(m.cx,m.cy);c.rotate(a.gradi*Math.PI/180);
+  c.drawImage(colorato(a.n,a.tinta==='auto'?auto:TINTE[a.tinta]),-m.w/2,-m.h/2,m.w,m.h);c.restore()}}
+// punto del post visto "dal punto di vista" dello sticker (senza rotazione)
+function locale(a,m,x,y){const r=-a.gradi*Math.PI/180,dx=x-m.cx,dy=y-m.cy;return[dx*Math.cos(r)-dy*Math.sin(r),dx*Math.sin(r)+dy*Math.cos(r)]}
+const unita=()=>W/(tela.getBoundingClientRect().width||W);
+// riquadro e maniglia: solo nell'anteprima, mai nel PNG
+function cornice(){
+ const a=s.scelto;if(!a||!img[a.n])return;const c=tela.getContext('2d'),m=misure(a,FORMATI[s.formato][1]),k=unita();
+ c.save();c.translate(m.cx,m.cy);c.rotate(a.gradi*Math.PI/180);
+ c.setLineDash([8*k,6*k]);c.lineWidth=4*k;c.strokeStyle='#fff';c.strokeRect(-m.w/2,-m.h/2,m.w,m.h);
+ c.lineDashOffset=7*k;c.strokeStyle='#000';c.lineWidth=2*k;c.strokeRect(-m.w/2,-m.h/2,m.w,m.h);
+ c.setLineDash([]);c.beginPath();c.arc(m.w/2,m.h/2,11*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.stroke();
+ // × in alto a destra per togliere lo sticker
+ c.beginPath();c.arc(m.w/2,-m.h/2,13*k,0,7);c.fillStyle='#000';c.fill();c.strokeStyle='#fff';c.lineWidth=2*k;c.stroke();
+ c.beginPath();const q=5*k;c.moveTo(m.w/2-q,-m.h/2-q);c.lineTo(m.w/2+q,-m.h/2+q);c.moveTo(m.w/2+q,-m.h/2-q);c.lineTo(m.w/2-q,-m.h/2+q);c.lineCap='round';c.stroke();c.restore()}
+
+let area=null;
+function fotoIn(c,x,y,w,h){
+ area={x,y,w,h};c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ if(s.foto){
+  const k=Math.max(w/s.foto.width,h/s.foto.height)*s.zoom,fw=s.foto.width*k,fh=s.foto.height*k;
+  const mx=(fw-w)/2,my=(fh-h)/2;s.x=Math.max(-mx,Math.min(mx,s.x));s.y=Math.max(-my,Math.min(my,s.y));
+  c.drawImage(s.foto,x-mx+s.x,y-my+s.y,fw,fh)}
+ else{c.fillStyle='#c9d3a4';c.fillRect(x,y,w,h);c.fillStyle='#3a4d01';c.font='32px "Fragment Mono"';c.textAlign='center';c.textBaseline='middle';c.fillText('Scegli una foto',x+w/2,y+h*(s.layout==='dentro'?.28:.5));c.textAlign='left'}
+ c.restore()}
+
+function logo(c,colore,x,y,destra){
+ if(!s.logo)return;
+ c.fillStyle=colore;c.font='600 64px Fredoka';c.textBaseline='alphabetic';c.textAlign=destra?'right':'left';
+ if(s.allinea==='centro'){c.textAlign='center';x=W/2}
+ c.fillText('Pandò',x,y);c.textAlign='left'}
+
+function dipingi(canvas,scala){
+ const H=FORMATI[s.formato][1],[bg,fg]=SFONDI[s.sfondo];
+ canvas.width=W*scala;canvas.height=H*scala;
+ const c=canvas.getContext('2d');c.scale(scala,scala);c.imageSmoothingQuality='high';
+ c.fillStyle=bg;c.fillRect(0,0,W,H);area=null;
+ // nelle storie Instagram copre la parte alta e bassa
+ const su=s.formato==='storia'?220:M,giu=s.formato==='storia'?220:M,max=W-M*2;
+ if(s.layout==='dentro'){
+  // foto a tutto formato, velo scuro dietro al testo e al logo per leggerli
+  fotoIn(c,0,0,W,H);
+  const l=impagina(c,max,H*.5),y=H-giu-l.h,velo=(da,a,forza)=>{const g=c.createLinearGradient(0,da,0,a);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${forza})`);c.fillStyle=g;c.fillRect(0,Math.min(da,a),W,Math.abs(a-da))};
+  if(l.h){velo(y-260,y,.55);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,y,W,H-y)}
+  if(s.logo)velo(su+260,0,.45);
+  scrivi(c,l,M,y,'#ffffff');logo(c,'#ffffff',M,su+52);
+ }else if(s.layout==='testo'){
+  logo(c,fg,M,su+52);
+  const inizio=s.logo?su+140:su,fine=H-giu,l=impagina(c,max,fine-inizio);
+  scrivi(c,l,M,Math.max(inizio,Math.min(fine-l.h,(H-l.h)/2)),fg);
+  
+ }else if(s.layout==='sotto'){
+  logo(c,fg,M,su+52);
+  const inizio=s.logo?su+130:su,l=impagina(c,max,H*.56-inizio-50);
+  scrivi(c,l,M,inizio,fg);
+  const y=Math.max(inizio+l.h+56,H*.42);fotoIn(c,0,y,W,H-y);
+ }else{
+  const l=impagina(c,max,H*.45-giu-150),y=Math.min(H*.62,H-giu-l.h-(s.logo?190:56));
+  fotoIn(c,0,0,W,y);scrivi(c,l,M,y+56,fg);
+  logo(c,fg,W-M,H-giu,true);
+ }
+ attacca(c,H,s.layout==='dentro'?'#ffffff':fg)}
+
+const disegna=()=>{dipingi(tela,1);cornice()};
+function aggiorna(){
+ for(const k of ['formato','layout','allinea','taglia','sfondo'])[...$(k).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s[k]));
+ $('sel').hidden=!s.scelto;
+ if(s.scelto)[...$('tinte').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.scelto.tinta));
+ $('box-foto').hidden=s.layout==='testo';$('box-sfondo').hidden=s.layout==='dentro';tela.classList.toggle('foto',s.layout!=='testo'&&!!s.foto);
+ disegna()}
+
+$('logo').onchange=e=>{s.logo=e.target.checked;disegna()};
+$('sopra').oninput=$('titolo').oninput=$('testo').oninput=disegna;
+$('zoom').oninput=e=>{s.zoom=+e.target.value;disegna()};
+$('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);
+ i.onload=()=>{URL.revokeObjectURL(u);s.foto=i;s.zoom=1;s.x=s.y=0;$('zoom').value=1;$('stato').textContent='';aggiorna()};
+ i.onerror=()=>{URL.revokeObjectURL(u);$('stato').textContent='Foto non leggibile: usa un JPG o PNG.'};i.src=u};
+let presa=null;
+const punto=e=>{const r=tela.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+tela.onpointerdown=e=>{
+ const [x,y]=punto(e),H=FORMATI[s.formato][1],k=unita(),a=s.scelto;presa=null;
+ if(a&&img[a.n]){const m=misure(a,H),[lx,ly]=locale(a,m,x,y);
+  if(Math.hypot(lx-m.w/2,ly+m.h/2)<22*k){elimina();return}
+  if(Math.hypot(lx-m.w/2,ly-m.h/2)<22*k)presa={tipo:'maniglia',a,d:Math.hypot(x-m.cx,y-m.cy),ang:Math.atan2(y-m.cy,x-m.cx),lato:a.lato,gradi:a.gradi}}
+ if(!presa){
+  const sotto=[...s.stickers].reverse().find(b=>{if(!img[b.n])return false;const m=misure(b,H),[lx,ly]=locale(b,m,x,y);
+   return Math.abs(lx)<=Math.max(m.w/2,22*k)&&Math.abs(ly)<=Math.max(m.h/2,22*k)});
+  s.scelto=sotto||null;
+  if(sotto){s.stickers.push(...s.stickers.splice(s.stickers.indexOf(sotto),1));presa={tipo:'sticker',a:sotto,x,y}}
+  else if(s.foto&&area&&x>=area.x&&x<=area.x+area.w&&y>=area.y&&y<=area.y+area.h)presa={tipo:'foto',x,y};
+  aggiorna()}
+ if(presa)tela.setPointerCapture(e.pointerId)};
+tela.onpointermove=e=>{
+ if(!presa)return;const [x,y]=punto(e),H=FORMATI[s.formato][1],a=presa.a;
+ if(presa.tipo==='maniglia'){
+  const m=misure(a,H),d=Math.hypot(x-m.cx,y-m.cy);
+  a.lato=Math.max(80,Math.min(1400,presa.lato*d/presa.d));
+  a.gradi=presa.gradi+(Math.atan2(y-m.cy,x-m.cx)-presa.ang)*180/Math.PI;
+ }else{
+  const dx=x-presa.x,dy=y-presa.y;presa.x=x;presa.y=y;
+  if(presa.tipo==='foto'){s.x+=dx;s.y+=dy}
+  else{a.x=Math.max(0,Math.min(1,a.x+dx/W));a.y=Math.max(0,Math.min(1,a.y+dy/H))}}
+ disegna()};
+tela.onpointerup=tela.onpointercancel=()=>presa=null;
+addEventListener('resize',disegna);
+
+$('scarica').onclick=()=>{
+ const c=document.createElement('canvas');dipingi(c,2);
+ const errore=()=>$('stato').textContent='Esportazione non riuscita. Apri la pagina dal sito, non dal file.';
+ try{c.toBlob(async b=>{
+  if(!b)return errore();
+  const nome='pando-'+s.formato+'-'+Date.now()+'.png',file=new File([b],nome,{type:'image/png'});
+  // sul telefono apre "Condividi", da cui si salva nelle Foto
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  $('stato').textContent='Scaricato: '+c.width+' × '+c.height+' px';
+ },'image/png')}catch(e){errore()}};
+
+$('titolo').value='Oggi sforniamo';$('testo').value='Pane A, Focaccia B e biscotti.';
+s.stickers.push({...nuovo('frusta',.8,.82),gradi:10});carica('frusta');
+aggiorna();
+Promise.all([document.fonts.load('600 100px Fredoka'),document.fonts.load('36px "Fragment Mono"')]).then(disegna,disegna);
+document.fonts.onloadingdone=disegna;
+</script></body></html>
